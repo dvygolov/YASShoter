@@ -128,6 +128,15 @@ func (ed *Editor) close() {
 	}
 }
 
+// confirmCancel asks before throwing away a screenshot: the editor is the only
+// place where the capture exists, so a stray Esc must not destroy it.
+func (ed *Editor) confirmCancel() {
+	flags := uint32(win.MB_YESNO | win.MB_ICONWARNING | win.MB_TOPMOST)
+	if win.MessageBoxOwner(ed.hwnd, "Выйти без сохранения?\nСнимок будет потерян.", appTitle, flags) == win.IDYES {
+		ed.cancel()
+	}
+}
+
 func (ed *Editor) cancel() {
 	ed.close()
 	ed.app.afterCapture()
@@ -180,7 +189,7 @@ func (ed *Editor) wndProc(hwnd win.HWND, msg uint32, wp, lp uintptr) uintptr {
 		ed.onUp(win.POINT{X: x, Y: y})
 		return 0
 	case win.WM_RBUTTONUP:
-		ed.cancel()
+		ed.confirmCancel()
 		return 0
 	case win.WM_KEYDOWN:
 		ed.onKey(uint32(wp))
@@ -198,7 +207,7 @@ func (ed *Editor) ctrl() bool {
 func (ed *Editor) onKey(vk uint32) {
 	switch vk {
 	case win.VK_ESCAPE:
-		ed.cancel()
+		ed.confirmCancel()
 		return
 	case win.VK_RETURN:
 		ed.save()
@@ -353,9 +362,7 @@ func (ed *Editor) save() {
 		win.MessageBox("Не удалось сохранить снимок:\n"+err.Error(), appTitle, win.MB_OK|win.MB_ICONERROR|win.MB_TOPMOST)
 		return
 	}
-	if ed.app.cfg.CopyToClipboard {
-		_ = copyToClipboard(bgra, int(ed.w), int(ed.h))
-	}
+	_ = copyToClipboard(bgra, int(ed.w), int(ed.h))
 	ed.close()
 	ed.app.afterCapture()
 	logf("editor: saved %s", path)

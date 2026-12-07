@@ -422,7 +422,7 @@ func (tb *Toolbar) click(b tbButton) {
 		case actSave:
 			ed.save()
 		case actCancel:
-			ed.cancel()
+			ed.confirmCancel()
 		}
 	}
 	tb.Invalidate()

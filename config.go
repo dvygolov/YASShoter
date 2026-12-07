@@ -38,7 +38,6 @@ type Config struct {
 	// AutoStartViaTask means autostart runs through a scheduled task with
 	// highest privileges (needed so the keyboard hook also works in admin windows)
 	AutoStartViaTask bool `json:"autoStartViaTask"`
-	CopyToClipboard  bool `json:"copyToClipboard"`
 	DisableSnipping  bool `json:"disableSnippingToolPrintScreen"`
 	DimAlpha         int  `json:"dimAlpha"`
 	TrayPromoted     bool `json:"trayPromoted"`
@@ -67,7 +66,7 @@ func defaultConfig() *Config {
 		AudioSource:      "system",
 		VideoCursor:      true,
 		AutoStart:        true,
-		CopyToClipboard:  true,
+
 		DisableSnipping:  false,
 		DimAlpha:         140,
 		AutoUpdate:       "auto",

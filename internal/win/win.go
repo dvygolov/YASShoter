@@ -362,6 +362,15 @@ func FillRect(dc HDC, r *RECT, br HBRUSH) {
 	pFillRect.Call(uintptr(dc), uintptr(unsafe.Pointer(r)), uintptr(br))
 }
 
+// MessageBoxOwner shows a modal box owned by hwnd, so focus returns to it after.
+func MessageBoxOwner(owner HWND, text, title string, flags uint32) int {
+	r, _, _ := pMessageBoxW.Call(uintptr(owner),
+		uintptr(unsafe.Pointer(UTF16Ptr(text))),
+		uintptr(unsafe.Pointer(UTF16Ptr(title))),
+		uintptr(flags))
+	return int(r)
+}
+
 func MessageBox(text, title string, flags uint32) int {
 	r, _, _ := pMessageBoxW.Call(0,
 		uintptr(unsafe.Pointer(UTF16Ptr(text))),
